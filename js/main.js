@@ -1,0 +1,245 @@
+(function () {
+  'use strict';
+
+  var manifest = window.PHOTO_MANIFEST || { groups: [] };
+  var groups = manifest.groups || [];
+  if (!groups.length) {
+    var host = document.getElementById('week-groups');
+    if (host) {
+      host.innerHTML = '<p style="padding:40px;text-align:center;color:#8b8272;">照片清单尚未生成，请先运行 tools/process-photos.ps1。</p>';
+    }
+    return;
+  }
+
+  // 每个分组的手写说明（可自行修改）
+  var CAPTIONS = {
+    'day1': '第一天。从校门到黄昏，快门第一次认真追着光走。',
+    'day2': '第二天。把课间、走廊和下午四点的光都装进取景器。',
+    'day3': '第三天。拍得最密的一天，也最舍不得放下相机。',
+    'day4': '第四天。只有两帧，安静也很好。',
+    'day5': '第五天。一周的尾声，夜色替我们收尾。',
+    'extra-may': '五月：清晨与深夜之间。',
+    'extra-sep': '夏末秋初：开学前后的晨光。',
+    'extra-nov': '十一月末：随手拍下的一些瞬间。',
+    'extra-other': '未标注日期的照片。'
+  };
+
+  var weekHost = document.getElementById('week-groups');
+  var extraHost = document.getElementById('extra-groups');
+  var chipsHost = document.getElementById('day-chips');
+  var heroHost = document.getElementById('hero-slides');
+  var heroCount = document.getElementById('hero-count');
+
+  var weekGroups = groups.filter(function (g) { return g.id.indexOf('day') === 0; });
+  var extraGroups = groups.filter(function (g) { return g.id.indexOf('day') !== 0; });
+
+  // 统计
+  var total = 0;
+  groups.forEach(function (g) { total += g.photos.length; });
+  if (heroCount) heroCount.textContent = String(total);
+
+  // 首屏轮播：每天第一张
+  if (heroHost && weekGroups.length) {
+    var slides = [];
+    weekGroups.forEach(function (g) {
+      if (g.photos.length) slides.push(g.photos[0].src);
+    });
+    slides.forEach(function (src, i) {
+      var div = document.createElement('div');
+      div.className = 'slide' + (i === 0 ? ' active' : '');
+      div.style.backgroundImage = 'url("' + src + '")';
+      heroHost.appendChild(div);
+    });
+    if (slides.length > 1) {
+      var current = 0;
+      setInterval(function () {
+        var all = heroHost.children;
+        all[current].classList.remove('active');
+        current = (current + 1) % all.length;
+        all[current].classList.add('active');
+      }, 5000);
+    }
+  }
+
+  // 渲染分组
+  function captionOf(id) {
+    return CAPTIONS[id] || '';
+  }
+
+  function buildSection(g, index) {
+    var article = document.createElement('article');
+    article.className = 'day-section reveal';
+    article.id = 'g-' + g.id;
+
+    var head = document.createElement('div');
+    head.className = 'day-head';
+
+    var idx = document.createElement('div');
+    idx.className = 'day-index';
+    idx.textContent = String(index + 1).padStart(2, '0');
+
+    var info = document.createElement('div');
+    info.className = 'day-info';
+    var h2 = document.createElement('h2');
+    h2.appendChild(document.createTextNode(g.label + ' '));
+    var date = document.createElement('span');
+    date.className = 'day-date';
+    date.textContent = g.date || '';
+    h2.appendChild(date);
+    var caption = document.createElement('p');
+    caption.className = 'day-caption';
+    caption.textContent = captionOf(g.id);
+    info.appendChild(h2);
+    info.appendChild(caption);
+
+    head.appendChild(idx);
+    head.appendChild(info);
+    article.appendChild(head);
+
+    var grid = document.createElement('div');
+    grid.className = 'grid';
+    g.photos.forEach(function (p) {
+      var fig = document.createElement('figure');
+      fig.className = 'photo';
+      fig.dataset.group = g.id;
+      fig.dataset.src = p.src;
+      fig.dataset.caption = (g.label + ' · ' + (p.time || '') + ' · ' + p.name).replace(/·\s*·/g, '·').trim();
+      var img = document.createElement('img');
+      img.src = p.thumb;
+      img.alt = g.label + ' ' + (p.time || '');
+      img.loading = 'lazy';
+      img.addEventListener('load', function () { img.classList.add('loaded'); });
+      if (img.complete) img.classList.add('loaded');
+      var cap = document.createElement('figcaption');
+      cap.textContent = p.time || '';
+      fig.appendChild(img);
+      fig.appendChild(cap);
+      grid.appendChild(fig);
+    });
+    article.appendChild(grid);
+    return article;
+  }
+
+  weekGroups.forEach(function (g, i) { weekHost.appendChild(buildSection(g, i)); });
+
+  // 星期导航
+  if (chipsHost && weekGroups.length) {
+    weekGroups.forEach(function (g) {
+      var a = document.createElement('a');
+      a.href = '#g-' + g.id;
+      a.textContent = g.label;
+      chipsHost.appendChild(a);
+    });
+  }
+
+  // 番外分组
+  extraGroups.forEach(function (g) {
+    var wrap = document.createElement('div');
+    wrap.className = 'extra-group reveal';
+    var head = document.createElement('div');
+    head.className = 'extra-group-head';
+    var h3 = document.createElement('h3');
+    h3.textContent = g.label;
+    var span = document.createElement('span');
+    span.textContent = g.date || '';
+    head.appendChild(h3);
+    head.appendChild(span);
+    wrap.appendChild(head);
+
+    var grid = document.createElement('div');
+    grid.className = 'grid';
+    g.photos.forEach(function (p) {
+      var fig = document.createElement('figure');
+      fig.className = 'photo';
+      fig.dataset.group = g.id;
+      fig.dataset.src = p.src;
+      fig.dataset.caption = (g.label + ' · ' + (p.time || '') + ' · ' + p.name).replace(/·\s*·/g, '·').trim();
+      var img = document.createElement('img');
+      img.src = p.thumb;
+      img.alt = g.label + ' ' + (p.time || '');
+      img.loading = 'lazy';
+      img.addEventListener('load', function () { img.classList.add('loaded'); });
+      if (img.complete) img.classList.add('loaded');
+      fig.appendChild(img);
+      grid.appendChild(fig);
+    });
+    wrap.appendChild(grid);
+    extraHost.appendChild(wrap);
+  });
+
+  // 灯箱
+  var lightbox = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lb-img');
+  var lbCaption = document.getElementById('lb-caption');
+  var flat = [];
+  document.querySelectorAll('.photo').forEach(function (fig) {
+    flat.push(fig);
+  });
+  var lbIndex = -1;
+
+  function openLightbox(i) {
+    if (i < 0 || i >= flat.length) return;
+    lbIndex = i;
+    var fig = flat[i];
+    lbImg.src = fig.dataset.src;
+    lbImg.alt = fig.dataset.caption || '';
+    lbCaption.textContent = fig.dataset.caption || '';
+    lightbox.classList.add('open');
+    lightbox.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    lightbox.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    lbImg.removeAttribute('src');
+  }
+
+  function stepLightbox(delta) {
+    if (lbIndex < 0) return;
+    openLightbox((lbIndex + delta + flat.length) % flat.length);
+  }
+
+  document.addEventListener('click', function (e) {
+    var fig = e.target.closest('.photo');
+    if (fig) openLightbox(flat.indexOf(fig));
+  });
+  document.getElementById('lb-close').addEventListener('click', closeLightbox);
+  document.getElementById('lb-prev').addEventListener('click', function () { stepLightbox(-1); });
+  document.getElementById('lb-next').addEventListener('click', function () { stepLightbox(1); });
+  lightbox.addEventListener('click', function (e) {
+    if (e.target === lightbox) closeLightbox();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!lightbox.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') stepLightbox(-1);
+    if (e.key === 'ArrowRight') stepLightbox(1);
+  });
+
+  // 触摸滑动
+  var touchX = 0;
+  lightbox.addEventListener('touchstart', function (e) {
+    touchX = e.changedTouches[0].clientX;
+  }, { passive: true });
+  lightbox.addEventListener('touchend', function (e) {
+    var dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 46) stepLightbox(dx < 0 ? 1 : -1);
+  }, { passive: true });
+
+  // 滚动显现
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add('in');
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.06 });
+    document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
+  }
+})();
