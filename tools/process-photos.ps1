@@ -121,6 +121,12 @@ $entries = foreach ($f in $files) {
 # ---------- 图片缩放 ----------
 $jpegCodec = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }
 
+function Get-ImageSize([string]$path) {
+  $img = [System.Drawing.Image]::FromFile($path)
+  try { return [pscustomobject]@{ w = $img.Width; h = $img.Height } }
+  finally { $img.Dispose() }
+}
+
 function Resize-Save([string]$src, [string]$dst, [int]$maxEdge, [long]$quality) {
   $img = New-Object System.Drawing.Bitmap($src)
   try {
@@ -146,6 +152,7 @@ function Resize-Save([string]$src, [string]$dst, [int]$maxEdge, [long]$quality) 
       $ep.Dispose()
     } finally { $bmp.Dispose() }
   } finally { $img.Dispose() }
+  return [pscustomobject]@{ w = $nw; h = $nh }
 }
 
 function Get-CleanName([string]$name) {
@@ -185,13 +192,16 @@ foreach ($gid in $groupOrder) {
     $fullPath = Join-Path $gDir $clean
     $thumbPath = Join-Path $tDir $clean
     try {
-      if (-not (Test-Path $fullPath)) { Resize-Save $it.File.FullName $fullPath $fullMax $fullQuality }
-      if (-not (Test-Path $thumbPath)) { Resize-Save $it.File.FullName $thumbPath $thumbMax $thumbQuality }
+      if (-not (Test-Path $fullPath)) { $dims = Resize-Save $it.File.FullName $fullPath $fullMax $fullQuality }
+      else { $dims = Get-ImageSize $fullPath }
+      if (-not (Test-Path $thumbPath)) { Resize-Save $it.File.FullName $thumbPath $thumbMax $thumbQuality | Out-Null }
       $time = ''
       if ($it.DateTaken) { $time = $it.DateTaken.Substring(11, 5) }
       $photos.Add([ordered]@{
         name  = [System.IO.Path]::GetFileNameWithoutExtension($clean)
         time  = $time
+        w     = [int]$dims.w
+        h     = [int]$dims.h
         src   = 'assets/photos/' + $gid + '/' + $clean
         thumb = 'assets/thumbs/' + $gid + '/' + $clean
       })

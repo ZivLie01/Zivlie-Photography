@@ -66,6 +66,74 @@
     return CAPTIONS[id] || '';
   }
 
+  function makePhotoFigure(p, label) {
+    var fig = document.createElement('figure');
+    fig.className = 'photo';
+    fig.dataset.src = p.src;
+    fig.dataset.caption = (label + ' · ' + (p.time || '') + ' · ' + p.name).replace(/·\s*·/g, '·').trim();
+    var img = document.createElement('img');
+    img.src = p.thumb;
+    img.alt = label + ' ' + (p.time || '');
+    img.loading = 'lazy';
+    img.addEventListener('load', function () { img.classList.add('loaded'); });
+    if (img.complete) img.classList.add('loaded');
+    var cap = document.createElement('figcaption');
+    cap.textContent = p.time || '';
+    fig.appendChild(img);
+    fig.appendChild(cap);
+    return fig;
+  }
+
+  function photoRatio(p) {
+    return (p.w > 0 && p.h > 0) ? (p.w / p.h) : 1;
+  }
+
+  // Google 相册式两端对齐排版：保持原始比例、不裁切
+  function layoutPhotos(container, photos, label) {
+    container.innerHTML = '';
+    if (!photos.length) return;
+    var style = getComputedStyle(container);
+    var gap = parseFloat(style.getPropertyValue('--grid-gap')) || 18;
+    var target = parseFloat(style.getPropertyValue('--row-target')) || 240;
+    var width = container.clientWidth || container.parentElement.clientWidth || 1200;
+
+    var rows = [];
+    var row = [];
+    var aspectSum = 0;
+    photos.forEach(function (p) {
+      var ar = photoRatio(p);
+      var n = row.length + 1;
+      var h = (width - gap * (n - 1)) / (aspectSum + ar);
+      if (row.length > 0 && h < target) {
+        rows.push(row);
+        row = [];
+        aspectSum = 0;
+      }
+      row.push(p);
+      aspectSum += ar;
+    });
+    if (row.length) rows.push(row);
+
+    rows.forEach(function (items, ri) {
+      var isLast = ri === rows.length - 1;
+      var rowEl = document.createElement('div');
+      rowEl.className = 'photo-row';
+      var sum = 0;
+      items.forEach(function (p) { sum += photoRatio(p); });
+      var h = isLast ? target : (width - gap * (items.length - 1)) / sum;
+      items.forEach(function (p) {
+        var w = h * photoRatio(p);
+        var fig = makePhotoFigure(p, label);
+        fig.style.width = w.toFixed(2) + 'px';
+        fig.style.height = h.toFixed(2) + 'px';
+        rowEl.appendChild(fig);
+      });
+      container.appendChild(rowEl);
+    });
+    container._photos = photos;
+    container._label = label;
+  }
+
   function buildSection(g, index) {
     var article = document.createElement('article');
     article.className = 'day-section reveal';
@@ -98,29 +166,15 @@
 
     var grid = document.createElement('div');
     grid.className = 'grid';
-    g.photos.forEach(function (p) {
-      var fig = document.createElement('figure');
-      fig.className = 'photo';
-      fig.dataset.group = g.id;
-      fig.dataset.src = p.src;
-      fig.dataset.caption = (g.label + ' · ' + (p.time || '') + ' · ' + p.name).replace(/·\s*·/g, '·').trim();
-      var img = document.createElement('img');
-      img.src = p.thumb;
-      img.alt = g.label + ' ' + (p.time || '');
-      img.loading = 'lazy';
-      img.addEventListener('load', function () { img.classList.add('loaded'); });
-      if (img.complete) img.classList.add('loaded');
-      var cap = document.createElement('figcaption');
-      cap.textContent = p.time || '';
-      fig.appendChild(img);
-      fig.appendChild(cap);
-      grid.appendChild(fig);
-    });
     article.appendChild(grid);
     return article;
   }
 
-  weekGroups.forEach(function (g, i) { weekHost.appendChild(buildSection(g, i)); });
+  weekGroups.forEach(function (g, i) {
+    var article = buildSection(g, i);
+    weekHost.appendChild(article);
+    layoutPhotos(article.querySelector('.grid'), g.photos, g.label);
+  });
 
   // 星期导航
   if (chipsHost && weekGroups.length) {
@@ -148,39 +202,26 @@
 
     var grid = document.createElement('div');
     grid.className = 'grid';
-    g.photos.forEach(function (p) {
-      var fig = document.createElement('figure');
-      fig.className = 'photo';
-      fig.dataset.group = g.id;
-      fig.dataset.src = p.src;
-      fig.dataset.caption = (g.label + ' · ' + (p.time || '') + ' · ' + p.name).replace(/·\s*·/g, '·').trim();
-      var img = document.createElement('img');
-      img.src = p.thumb;
-      img.alt = g.label + ' ' + (p.time || '');
-      img.loading = 'lazy';
-      img.addEventListener('load', function () { img.classList.add('loaded'); });
-      if (img.complete) img.classList.add('loaded');
-      fig.appendChild(img);
-      grid.appendChild(fig);
-    });
     wrap.appendChild(grid);
     extraHost.appendChild(wrap);
+    layoutPhotos(grid, g.photos, g.label);
   });
 
   // 灯箱
   var lightbox = document.getElementById('lightbox');
   var lbImg = document.getElementById('lb-img');
   var lbCaption = document.getElementById('lb-caption');
-  var flat = [];
-  document.querySelectorAll('.photo').forEach(function (fig) {
-    flat.push(fig);
-  });
   var lbIndex = -1;
 
-  function openLightbox(i) {
-    if (i < 0 || i >= flat.length) return;
+  function currentPhotos() {
+    return Array.prototype.slice.call(document.querySelectorAll('.photo'));
+  }
+
+  function showAt(i) {
+    var list = currentPhotos();
+    if (i < 0 || i >= list.length) return;
     lbIndex = i;
-    var fig = flat[i];
+    var fig = list[i];
     lbImg.src = fig.dataset.src;
     lbImg.alt = fig.dataset.caption || '';
     lbCaption.textContent = fig.dataset.caption || '';
@@ -198,12 +239,13 @@
 
   function stepLightbox(delta) {
     if (lbIndex < 0) return;
-    openLightbox((lbIndex + delta + flat.length) % flat.length);
+    var list = currentPhotos();
+    showAt((lbIndex + delta + list.length) % list.length);
   }
 
   document.addEventListener('click', function (e) {
     var fig = e.target.closest('.photo');
-    if (fig) openLightbox(flat.indexOf(fig));
+    if (fig) showAt(currentPhotos().indexOf(fig));
   });
   document.getElementById('lb-close').addEventListener('click', closeLightbox);
   document.getElementById('lb-prev').addEventListener('click', function () { stepLightbox(-1); });
@@ -227,6 +269,17 @@
     var dx = e.changedTouches[0].clientX - touchX;
     if (Math.abs(dx) > 46) stepLightbox(dx < 0 ? 1 : -1);
   }, { passive: true });
+
+  // 窗口尺寸变化时重新排版
+  var resizeTimer;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      document.querySelectorAll('.grid').forEach(function (el) {
+        if (el._photos) layoutPhotos(el, el._photos, el._label);
+      });
+    }, 150);
+  });
 
   // 滚动显现
   if ('IntersectionObserver' in window) {
