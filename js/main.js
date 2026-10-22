@@ -70,7 +70,9 @@
     var fig = document.createElement('figure');
     fig.className = 'photo';
     fig.dataset.src = p.src;
-    fig.dataset.caption = (label + ' · ' + (p.time || '') + ' · ' + p.name).replace(/·\s*·/g, '·').trim();
+    var captionParts = [label];
+    if (p.time) captionParts.push(p.time);
+    fig.dataset.caption = captionParts.join(' · ');
     var img = document.createElement('img');
     img.src = p.thumb;
     img.alt = label + ' ' + (p.time || '');
