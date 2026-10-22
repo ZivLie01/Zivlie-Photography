@@ -214,6 +214,25 @@
   var lbImg = document.getElementById('lb-img');
   var lbCaption = document.getElementById('lb-caption');
   var lbIndex = -1;
+  var lbScale = 1, lbTx = 0, lbTy = 0;
+
+  function applyLbTransform() {
+    lbImg.style.transform = 'translate(' + lbTx + 'px,' + lbTy + 'px) scale(' + lbScale + ')';
+  }
+  function resetLbZoom() {
+    lbScale = 1; lbTx = 0; lbTy = 0;
+    lbImg.classList.remove('zoomed', 'dragging');
+    applyLbTransform();
+  }
+  function setLbZoom(scale) {
+    lbScale = Math.min(4, Math.max(1, scale));
+    if (lbScale > 1.01) lbImg.classList.add('zoomed'); else lbImg.classList.remove('zoomed');
+    applyLbTransform();
+  }
+  function toggleLbZoom() {
+    if (lbScale > 1.01) resetLbZoom();
+    else setLbZoom(2.5);
+  }
 
   function currentPhotos() {
     return Array.prototype.slice.call(document.querySelectorAll('.photo'));
@@ -224,6 +243,7 @@
     if (i < 0 || i >= list.length) return;
     lbIndex = i;
     var fig = list[i];
+    resetLbZoom();
     lbImg.src = fig.dataset.src;
     lbImg.alt = fig.dataset.caption || '';
     lbCaption.textContent = fig.dataset.caption || '';
@@ -233,6 +253,7 @@
   }
 
   function closeLightbox() {
+    resetLbZoom();
     lightbox.classList.remove('open');
     lightbox.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
@@ -268,9 +289,49 @@
     touchX = e.changedTouches[0].clientX;
   }, { passive: true });
   lightbox.addEventListener('touchend', function (e) {
+    if (lbScale > 1.01) return;
     var dx = e.changedTouches[0].clientX - touchX;
     if (Math.abs(dx) > 46) stepLightbox(dx < 0 ? 1 : -1);
   }, { passive: true });
+
+  // 图片缩放：点击切换、滚轮缩放、拖动平移、双击复原
+  var lbClickTimer = null;
+  lbImg.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (lbClickTimer) { clearTimeout(lbClickTimer); lbClickTimer = null; return; }
+    lbClickTimer = setTimeout(function () { lbClickTimer = null; toggleLbZoom(); }, 240);
+  });
+  lbImg.addEventListener('dblclick', function (e) {
+    e.preventDefault();
+    if (lbClickTimer) { clearTimeout(lbClickTimer); lbClickTimer = null; }
+    resetLbZoom();
+  });
+  lbImg.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    var factor = e.deltaY < 0 ? 1.15 : (1 / 1.15);
+    setLbZoom(lbScale * factor);
+  }, { passive: false });
+
+  var lbDragging = false, lbStartX = 0, lbStartY = 0, lbStartTx = 0, lbStartTy = 0;
+  lbImg.addEventListener('pointerdown', function (e) {
+    if (lbScale <= 1.01) return;
+    lbDragging = true;
+    lbStartX = e.clientX; lbStartY = e.clientY;
+    lbStartTx = lbTx; lbStartTy = lbTy;
+    lbImg.classList.add('dragging');
+    lbImg.setPointerCapture(e.pointerId);
+  });
+  lbImg.addEventListener('pointermove', function (e) {
+    if (!lbDragging) return;
+    lbTx = lbStartTx + (e.clientX - lbStartX);
+    lbTy = lbStartTy + (e.clientY - lbStartY);
+    applyLbTransform();
+  });
+  function endLbDrag() {
+    if (lbDragging) { lbDragging = false; lbImg.classList.remove('dragging'); }
+  }
+  lbImg.addEventListener('pointerup', endLbDrag);
+  lbImg.addEventListener('pointercancel', endLbDrag);
 
   // 窗口尺寸变化时重新排版
   var resizeTimer;

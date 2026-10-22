@@ -343,8 +343,14 @@ img { display: block; max-width: 100%; }
   margin: 0 auto;
   border-radius: 4px;
   box-shadow: 0 20px 80px rgba(0, 0, 0, 0.6);
+  cursor: zoom-in;
+  touch-action: none;
+  will-change: transform;
 }
+.lb-stage img.zoomed { cursor: grab; }
+.lb-stage img.dragging { cursor: grabbing; }
 .lb-stage figcaption { margin-top: 14px; color: #d8d0c2; font-size: 13px; letter-spacing: 0.12em; }
+.lb-zoom-hint { margin-top: 10px; color: #8f8878; font-size: 12px; letter-spacing: 0.08em; }
 
 .lb-close, .lb-prev, .lb-next {
   position: fixed;
