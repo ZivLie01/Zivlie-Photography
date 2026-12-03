@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>高中一周 · ZIV 摄影手记</title>
-  <meta name="description" content="2022 年 3 月，高中生活里普通又珍贵的一周。Canon EOS 90D 拍摄的个人摄影作品集。">
+  <title>ZivPhotography · 摄影作品</title>
+  <meta name="description" content="ZivPhotography 摄影作品集：校园记忆、城市漫游与沿途风景。">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%2324211b'/%3E%3Ccircle cx='50' cy='50' r='26' fill='none' stroke='%23f5f1e8' stroke-width='6'/%3E%3Ccircle cx='50' cy='50' r='10' fill='%23b0542f'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -13,63 +13,66 @@
   <header class="site-nav">
     <a class="brand" href="#top">
       <span class="brand-mark">ZIV</span>
-      <span class="brand-sub">高中一周</span>
+      <span class="brand-sub">摄影作品</span>
     </a>
     <nav class="nav-links">
-      <a href="#week">一周</a>
-      <a href="#extra">番外</a>
+      <a href="#week">高中一周记</a>
+      <a href="#portfolio-collections">旅途作品</a>
       <a href="#about">关于</a>
     </nav>
+    <button class="theme-toggle nav-theme" type="button" data-theme-toggle aria-label="切换主题">
+      <span class="theme-icon" aria-hidden="true">☼</span>
+    </button>
   </header>
 
   <section class="hero" id="top">
     <div class="hero-slides" id="hero-slides" aria-hidden="true"></div>
     <div class="hero-veil" aria-hidden="true"></div>
     <div class="hero-content">
-      <p class="hero-kicker">2022 · 高中回忆 · 摄影手记</p>
-      <h1 class="hero-title">高中一周</h1>
-      <p class="hero-en">A WEEK IN HIGH SCHOOL</p>
-      <p class="hero-meta">Canon EOS 90D · <span id="hero-count">—</span> 帧 · 2022.03.07 – 03.11</p>
-      <a class="hero-scroll" href="#week">开始翻阅 <span aria-hidden="true">↓</span></a>
+      <h1 class="hero-title">风景在路上</h1>
+      <p class="hero-en">LIGHT ALONG THE WAY</p>
+      <a class="hero-scroll" href="#week">开始浏览 <span aria-hidden="true">↓</span></a>
     </div>
   </section>
 
   <main>
     <section class="intro" id="week">
-      <p class="intro-line">2022 年 3 月 7 日，周一。我把相机塞进书包，开始记录高中生活里最普通、也最珍贵的一周。</p>
+      <h2 class="intro-title">高中一周记</h2>
+      <p class="intro-line">高中生活里即普通，又珍贵的一周</p>
     </section>
 
-    <div class="day-chips" id="day-chips"></div>
+    <nav class="collection-nav" id="collection-nav" aria-label="作品合集">
+      <a class="active" href="#week" data-collection-link="week">高中一周记</a>
+    </nav>
     <div id="week-groups"></div>
-
-    <section class="extra" id="extra">
-      <div class="section-head">
-        <h2 class="section-title">番外</h2>
-        <p class="section-sub">一周之外，镜头没有停下来。</p>
-      </div>
-      <div id="extra-groups"></div>
-    </section>
+    <div id="portfolio-collections"></div>
 
     <section class="about" id="about">
       <div class="section-head">
         <h2 class="section-title">关于</h2>
       </div>
       <div class="about-body">
-        <p class="about-lead">这里记录的是 2022 年 3 月 7 日至 11 日——高中生活里普通又珍贵的一周。</p>
-        <p>用一台 <strong>Canon EOS 90D</strong>，把走廊、课间、黄昏与夜色一帧帧收进镜头。所有照片均为个人拍摄、个人后期（Lightroom 调色 / 降噪 / 增强），未经允许请勿转载。</p>
+        <p class="about-lead">从校园走到海岸与街巷，镜头里的日常也沿着旅途慢慢展开。</p>
+        <p>威海的冬海与海鸥、香港的夜航与街灯、厦门的巷弄和海风，以及广州、宜昌与肇庆的城市细节和山水，都留在这些作品里。光线、色彩与路上的偶遇，是它们共同的线索。照片由 Zivlie 整理，未经允许请勿转载。</p>
         <ul class="about-meta-list">
           <li><span>拍摄</span>Zivlie</li>
-          <li><span>器材</span>Canon EOS 90D</li>
+          <li><span>器材</span>Canon EOS 90D · Fujifilm X-T5 · Phone 14 Pro Max · iPhone 13 Pro</li>
           <li><span>后期</span>Adobe Lightroom</li>
-          <li><span>时间</span>2022 年 3 月</li>
+          <li><span>时间</span><div class="about-meta-values"><p>高中一周记 · 2022.03.07–03.11</p><p>厦门海风记 · 2024.08.14–15</p><p>威海江岸记 · 2025.01.13–17</p><p>宜昌山水行 · 2025.02.03–04</p><p>香港夜游记 · 2025.02.11–12</p><p>广州珍藏记 · 2025.02.14</p><p>广州街影记 · 2025.08.10</p><p>香港夜色记 · 2025.08.25–27</p><p>肇庆晚霞记 · 2025.09.23</p><p>肇庆日落记 · 2025.09.26–27</p><p>广州寻趣记 · 2025.10.08</p><p>肇庆林泉记 · 2025.10.18</p><p>清雾公园行 · 2026.08.02</p><p>光映潮海边 · 2026.08.16</p></div></li>
         </ul>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>© 2026 ZIV · 高中一周 · 照片个人所有，请勿转载</p>
+    <p>© 2026 ZivPhotography · 照片个人所有，请勿转载</p>
   </footer>
+
+  <nav class="floating-dock" aria-label="快捷导航">
+    <a class="dock-item active" href="#top" data-dock-link="top"><span class="dock-icon">⌂</span><span>首页</span></a>
+    <a class="dock-item" href="#week" data-dock-link="week"><span class="dock-icon">▦</span><span>作品</span></a>
+    <a class="dock-item" href="#about" data-dock-link="about"><span class="dock-icon">○</span><span>关于</span></a>
+  </nav>
 
   <div class="lightbox" id="lightbox" aria-hidden="true">
     <button class="lb-close" id="lb-close" aria-label="关闭">×</button>
@@ -83,6 +86,7 @@
   </div>
 
   <script src="assets/photos.js"></script>
+  <script src="assets/collections.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
